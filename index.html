@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>행복한 돼지들의 코드 냠냠</title>
+    <title>Happy Pig's Code Snack</title>
     <style>
         * {
             margin: 0;
@@ -15,159 +15,318 @@
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
+            overflow: hidden;
         }
 
-        .container {
-            background: white;
-            border-radius: 20px;
-            padding: 40px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            max-width: 600px;
-            width: 100%;
+        .game-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            background: linear-gradient(to bottom, #87CEEB 0%, #90EE90 100%);
+            border: 2px solid #333;
         }
 
-        h1 {
-            color: #333;
-            margin-bottom: 10px;
-            font-size: 2.5em;
+        .title {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 20px;
+            border-radius: 10px;
+            z-index: 10;
         }
 
-        .subtitle {
-            color: #888;
-            margin-bottom: 30px;
-            font-size: 1.1em;
+        .instructions {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: white;
+            font-size: 14px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px 20px;
+            border-radius: 10px;
+            z-index: 10;
+            text-align: right;
         }
 
-        .pig-container {
-            font-size: 120px;
-            margin: 30px 0;
+        .instructions p {
+            margin: 5px 0;
+        }
+
+        .pig {
+            position: absolute;
+            font-size: 60px;
             cursor: pointer;
-            transition: transform 0.3s ease;
-            display: inline-block;
-            animation: bounce 1s infinite;
+            user-select: none;
+            transition: transform 0.1s;
         }
 
-        .pig-container:hover {
-            transform: scale(1.2);
-        }
-
-        .pig-container.eating {
+        .pig.eating {
             animation: eat 0.6s ease-in-out;
-        }
-
-        @keyframes bounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
         }
 
         @keyframes eat {
             0% { transform: scale(1) rotateZ(0deg); }
-            50% { transform: scale(1.1) rotateZ(-5deg); }
+            25% { transform: scale(1.15) rotateZ(-10deg); }
+            50% { transform: scale(1.2) rotateZ(10deg); }
+            75% { transform: scale(1.15) rotateZ(-5deg); }
             100% { transform: scale(1) rotateZ(0deg); }
         }
 
-        .input-section {
-            margin: 30px 0;
-        }
-
-        label {
-            display: block;
-            color: #333;
-            font-weight: bold;
-            margin-bottom: 10px;
-        }
-
-        textarea {
-            width: 100%;
-            padding: 15px;
+        .code-snippet {
+            position: absolute;
+            background: white;
+            padding: 10px 15px;
+            border-radius: 8px;
             border: 2px solid #667eea;
-            border-radius: 10px;
             font-family: 'Courier New', monospace;
-            font-size: 14px;
-            resize: vertical;
-            min-height: 100px;
-            transition: border-color 0.3s;
+            font-size: 12px;
+            max-width: 200px;
+            word-break: break-all;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            cursor: grab;
+            user-select: none;
+            animation: popIn 0.3s ease;
         }
 
-        textarea:focus {
+        .code-snippet:hover {
+            background: #f0f0f0;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .code-snippet.eaten {
+            animation: disappear 0.3s ease forwards;
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes disappear {
+            to {
+                opacity: 0;
+                transform: scale(0) translateY(-50px);
+            }
+        }
+
+        .stats {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            color: white;
+            font-size: 18px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px 20px;
+            border-radius: 10px;
+            z-index: 10;
+        }
+
+        .input-panel {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            width: 300px;
+            z-index: 10;
+        }
+
+        .input-panel textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #667eea;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            min-height: 60px;
+            resize: vertical;
+        }
+
+        .input-panel textarea:focus {
             outline: none;
             border-color: #764ba2;
             box-shadow: 0 0 10px rgba(118, 75, 162, 0.3);
         }
 
-        button {
+        .input-panel button {
             width: 100%;
-            padding: 15px;
+            padding: 10px;
+            margin-top: 10px;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
             border: none;
-            border-radius: 10px;
-            font-size: 16px;
-            font-weight: bold;
+            border-radius: 5px;
             cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
-            margin-top: 15px;
-        }
-
-        button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
-        }
-
-        button:active {
-            transform: translateY(0);
-        }
-
-        .code-display {
-            margin-top: 30px;
-            text-align: left;
-        }
-
-        .code-item {
-            background: #f5f5f5;
-            padding: 15px;
-            border-radius: 10px;
-            margin-bottom: 10px;
-            border-left: 4px solid #667eea;
-            font-family: 'Courier New', monospace;
-            font-size: 13px;
-            word-break: break-all;
-            animation: slideIn 0.3s ease;
-        }
-
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateX(-20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
-
-        .clear-btn {
-            background: #e74c3c;
-            margin-top: 20px;
-            font-size: 14px;
-            padding: 10px;
-        }
-
-        .clear-btn:hover {
-            box-shadow: 0 10px 20px rgba(231, 76, 60, 0.4);
-        }
-
-        .stats {
-            margin-top: 20px;
-            color: #667eea;
             font-weight: bold;
+        }
+
+        .input-panel button:hover {
+            opacity: 0.9;
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>🐷 행복한 돼지의 코드 냠냠*
+    <div class="game-container" id="gameContainer">
+        <div class="title">🐷 Happy Pig's Code Snack</div>
+        
+        <div class="instructions">
+            <p>⬅️ ➡️ ⬆️ ⬇️ : Move Pig</p>
+            <p>SPACE : Eat Code</p>
+            <p>Right Panel : Enter Code</p>
+        </div>
+
+        <div id="pig" class="pig">🐷</div>
+
+        <div class="stats">
+            <p>Codes Eaten: <span id="count">0</span> 🍖</p>
+        </div>
+
+        <div class="input-panel">
+            <textarea id="codeInput" placeholder="Paste your code here..."></textarea>
+            <button onclick="spawnCode()">Create Code</button>
+        </div>
+    </div>
+
+    <script>
+        const gameContainer = document.getElementById('gameContainer');
+        const pig = document.getElementById('pig');
+        const codeInput = document.getElementById('codeInput');
+        const countDisplay = document.getElementById('count');
+
+        let pigX = window.innerWidth / 2;
+        let pigY = window.innerHeight / 2;
+        let codeCount = 0;
+        const pigSize = 60;
+        const moveSpeed = 20;
+
+        const keys = {};
+
+        // Detect keyboard input
+        document.addEventListener('keydown', (e) => {
+            keys[e.key] = true;
+
+            // Space to eat code
+            if (e.key === ' ') {
+                e.preventDefault();
+                eatNearbyCode();
+            }
+
+            // Ctrl+Enter to create code
+            if (e.key === 'Enter' && e.ctrlKey) {
+                e.preventDefault();
+                spawnCode();
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            keys[e.key] = false;
+        });
+
+        // Move pig
+        function movePig() {
+            if (keys['ArrowLeft'] || keys['a']) pigX -= moveSpeed;
+            if (keys['ArrowRight'] || keys['d']) pigX += moveSpeed;
+            if (keys['ArrowUp'] || keys['w']) pigY -= moveSpeed;
+            if (keys['ArrowDown'] || keys['s']) pigY += moveSpeed;
+
+            // Boundary check
+            pigX = Math.max(0, Math.min(pigX, window.innerWidth - pigSize));
+            pigY = Math.max(0, Math.min(pigY, window.innerHeight - pigSize));
+
+            pig.style.left = pigX + 'px';
+            pig.style.top = pigY + 'px';
+        }
+
+        // Spawn code
+        function spawnCode() {
+            const code = codeInput.value.trim();
+            if (code === '') {
+                alert('Please enter some code! 🐷');
+                return;
+            }
+
+            const codeSnippet = document.createElement('div');
+            codeSnippet.className = 'code-snippet';
+            codeSnippet.textContent = code;
+
+            // Random position (avoid right panel)
+            let x, y;
+            do {
+                x = Math.random() * (window.innerWidth - 250);
+                y = Math.random() * (window.innerHeight - 150);
+            } while (x > window.innerWidth - 350 && y > window.innerHeight - 200);
+
+            codeSnippet.style.left = x + 'px';
+            codeSnippet.style.top = y + 'px';
+
+            // Click to eat
+            codeSnippet.addEventListener('click', (e) => {
+                eatCode(codeSnippet, e);
+            });
+
+            gameContainer.appendChild(codeSnippet);
+            codeInput.value = '';
+        }
+
+        // Eat nearby code
+        function eatNearbyCode() {
+            const snippets = document.querySelectorAll('.code-snippet');
+            const pigCenterX = pigX + pigSize / 2;
+            const pigCenterY = pigY + pigSize / 2;
+
+            for (let snippet of snippets) {
+                const rect = snippet.getBoundingClientRect();
+                const snippetCenterX = rect.left + rect.width / 2;
+                const snippetCenterY = rect.top + rect.height / 2;
+
+                const distance = Math.sqrt(
+                    Math.pow(pigCenterX - snippetCenterX, 2) +
+                    Math.pow(pigCenterY - snippetCenterY, 2)
+                );
+
+                if (distance < 100) {
+                    eatCode(snippet);
+                    break;
+                }
+            }
+        }
+
+        // Eat code
+        function eatCode(snippet, event) {
+            pig.classList.add('eating');
+            snippet.classList.add('eaten');
+
+            setTimeout(() => {
+                snippet.remove();
+                pig.classList.remove('eating');
+                codeCount++;
+                countDisplay.textContent = codeCount;
+            }, 600);
+        }
+
+        // Game loop
+        function gameLoop() {
+            movePig();
+            requestAnimationFrame(gameLoop);
+        }
+
+        gameLoop();
+
+        // Initial position
+        pig.style.left = pigX + 'px';
+        pig.style.top = pigY + 'px';
+    </script>
+</body>
+</html>
